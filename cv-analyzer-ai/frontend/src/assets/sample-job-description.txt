@@ -1,0 +1,28 @@
+Senior Python Backend Engineer - Lakeside Software Co. (fictional)
+Location: Remote (US) | Full-time
+
+About the role
+We are looking for a Senior Python Backend Engineer to design, build and operate the APIs that power our
+logistics platform. You will work closely with product and frontend teams and mentor junior engineers.
+
+Responsibilities
+- Design, build and maintain scalable REST APIs and background workers.
+- Own services in production: monitoring, alerting and incident response.
+- Improve performance and reliability of our PostgreSQL-backed services.
+- Review code and mentor junior engineers.
+
+Requirements
+- 5+ years of professional software development experience.
+- Strong experience with Python and FastAPI or Django.
+- Solid SQL skills and experience with PostgreSQL.
+- Experience with Docker and Kubernetes.
+- Hands-on experience with AWS.
+- Proficiency with Git and CI/CD pipelines.
+- Bachelor's degree in Computer Science or a related field, or equivalent experience.
+- Excellent communication skills in English.
+
+Nice to have
+- Experience with Terraform.
+- Familiarity with Kafka or other message brokers.
+- Knowledge of Redis.
+- AWS Certified Developer - Associate certification.

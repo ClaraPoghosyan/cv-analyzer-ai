@@ -1,0 +1,38 @@
+Alex Morgan
+Backend Software Engineer
+alex.morgan@example.com | +1 555 0100 | Springfield, USA | linkedin.com/in/alex-morgan-example
+
+SUMMARY
+Backend engineer with 4 years of experience building REST APIs and data pipelines in Python.
+Comfortable owning services end to end, from design to deployment and monitoring.
+
+SKILLS
+Languages: Python, SQL, JavaScript
+Frameworks: FastAPI, Django, Flask
+Databases: PostgreSQL, Redis
+Tools: Git, Docker, GitHub Actions, Linux, pytest
+
+EXPERIENCE
+Software Engineer - Brightleaf Analytics (fictional), Springfield
+March 2022 - Present
+- Designed and maintained REST APIs with FastAPI serving 2 million requests per day.
+- Reduced average API response time by 35% by introducing Redis caching.
+- Containerised 12 services with Docker and automated deployments with GitHub Actions.
+
+Junior Python Developer - Northwind Digital (fictional), Shelbyville
+January 2020 - February 2022
+- Built internal Django applications for reporting.
+- Wrote ETL jobs loading data into PostgreSQL.
+- Responsible for bug fixing and code reviews.
+
+EDUCATION
+BSc Computer Science - State University of Springfield (fictional), 2015 - 2019
+
+CERTIFICATIONS
+- AWS Certified Cloud Practitioner
+
+LANGUAGES
+English (native), Spanish (intermediate)
+
+PROJECTS
+Open Recipes API - A public REST API for recipes built with FastAPI and PostgreSQL.

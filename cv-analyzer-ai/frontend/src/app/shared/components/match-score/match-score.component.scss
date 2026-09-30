@@ -1,0 +1,69 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.score {
+  position: relative;
+  width: 200px;
+  height: 200px;
+
+  --ring-color: var(--app-danger);
+
+  &.excellent {
+    --ring-color: var(--app-success);
+  }
+
+  &.good {
+    --ring-color: #3a8de0;
+  }
+
+  &.fair {
+    --ring-color: var(--app-warning);
+  }
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+circle {
+  fill: none;
+  stroke-width: 10;
+}
+
+.track {
+  stroke: #eceef4;
+}
+
+.bar {
+  stroke: var(--ring-color);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s ease-out;
+}
+
+.value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.number {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ring-color);
+}
+
+.label {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--app-text-muted);
+}

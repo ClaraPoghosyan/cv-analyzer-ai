@@ -1,0 +1,12 @@
+@if (recommendations().length) {
+  <ol class="recommendations">
+    @for (item of recommendations(); track $index) {
+      <li class="recommendation">
+        <span class="number" aria-hidden="true">{{ $index + 1 }}</span>
+        <p>{{ item }}</p>
+      </li>
+    }
+  </ol>
+} @else {
+  <p class="muted empty"><mat-icon>thumb_up</mat-icon> No recommendations - the CV already fits this role well.</p>
+}

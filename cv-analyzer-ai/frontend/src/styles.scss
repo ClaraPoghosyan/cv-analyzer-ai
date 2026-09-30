@@ -1,0 +1,155 @@
+@use '@angular/material' as mat;
+
+:root {
+  --app-bg: #f6f7fb;
+  --app-surface: #ffffff;
+  --app-border: #e4e6ef;
+  --app-text: #1c1d29;
+  --app-text-muted: #5f6377;
+  --app-primary: #5b4fe0;
+  --app-primary-soft: #eeecfd;
+  --app-success: #1f9d61;
+  --app-success-soft: #e6f6ee;
+  --app-danger: #d4394b;
+  --app-danger-soft: #fdebed;
+  --app-warning: #c77b0a;
+  --app-warning-soft: #fdf3e2;
+  --app-radius: 16px;
+  --app-shadow: 0 1px 2px rgba(20, 20, 43, 0.04), 0 8px 24px rgba(20, 20, 43, 0.06);
+}
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$violet-palette,
+        tertiary: mat.$cyan-palette,
+        theme-type: light,
+      ),
+      typography: Inter,
+      density: 0,
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--app-bg);
+  color: var(--app-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.app-card {
+  display: block;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: 24px;
+  box-sizing: border-box;
+
+  @media (max-width: 600px) {
+    padding: 16px;
+  }
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+
+  mat-icon {
+    color: var(--app-primary);
+  }
+}
+
+.muted {
+  color: var(--app-text-muted);
+}
+
+.status-ok {
+  color: var(--app-success);
+}
+
+.status-bad {
+  color: var(--app-danger);
+}
+
+.status-neutral {
+  color: var(--app-text-muted);
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+
+  &.success {
+    background: var(--app-success-soft);
+    color: var(--app-success);
+  }
+
+  &.danger {
+    background: var(--app-danger-soft);
+    color: var(--app-danger);
+  }
+
+  &.warning {
+    background: var(--app-warning-soft);
+    color: var(--app-warning);
+  }
+
+  &.neutral {
+    background: #eef0f5;
+    color: var(--app-text-muted);
+  }
+
+  &.primary {
+    background: var(--app-primary-soft);
+    color: var(--app-primary);
+  }
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,17 @@
+<div class="skills-header">
+  <h3 class="skills-title" [class]="'skills-title ' + variant()">{{ title() }}</h3>
+  <span class="count">{{ skills().length }}</span>
+</div>
+
+@if (skills().length) {
+  <mat-chip-set [attr.aria-label]="title()">
+    @for (skill of skills(); track skill) {
+      <mat-chip [class]="variant()" [disableRipple]="true">
+        <mat-icon matChipAvatar>{{ icon() }}</mat-icon>
+        {{ skill }}
+      </mat-chip>
+    }
+  </mat-chip-set>
+} @else {
+  <p class="empty muted">{{ emptyText() }}</p>
+}

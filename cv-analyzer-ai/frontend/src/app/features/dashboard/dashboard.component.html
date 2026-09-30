@@ -1,0 +1,76 @@
+<section class="hero">
+  <span class="badge primary"><mat-icon>bolt</mat-icon> 3 AI agents &middot; transparent scoring</span>
+  <h1>Analyze how well a CV fits a job</h1>
+  <p class="muted">
+    Upload a CV and paste a job description. Our agents extract the candidate profile, analyze the job
+    requirements and calculate a reproducible match score with actionable recommendations.
+  </p>
+</section>
+
+<div class="input-grid">
+  <app-cv-upload [file]="cvFile()" [disabled]="running()" (fileChange)="onFileChange($event)" />
+  <app-job-description [control]="jobDescription" [disabled]="running()" />
+</div>
+
+<div class="action-bar">
+  <button
+    mat-flat-button
+    type="button"
+    class="analyze-button"
+    [disabled]="!canAnalyze()"
+    (click)="analyze()"
+    data-testid="analyze-button"
+  >
+    @if (running()) {
+      <mat-progress-spinner mode="indeterminate" diameter="20" strokeWidth="3" />
+      Analyzing...
+    } @else {
+      <ng-container><mat-icon>auto_awesome</mat-icon> Analyze CV</ng-container>
+    }
+  </button>
+  @if (!running() && missingRequirements().length) {
+    <span class="hint muted">To start, {{ missingRequirements().join(' and ') }}.</span>
+  }
+</div>
+
+@if (error(); as err) {
+  <div class="error-banner" role="alert" data-testid="error-banner">
+    <mat-icon>error_outline</mat-icon>
+    <div class="error-text">
+      <strong>Analysis failed</strong>
+      <span>{{ err.message }}</span>
+    </div>
+    <button mat-button type="button" (click)="analyze()" [disabled]="!canAnalyze()">
+      <mat-icon>refresh</mat-icon> Retry
+    </button>
+    <button mat-icon-button type="button" (click)="dismissError()" aria-label="Dismiss error">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+}
+
+@if (state() !== 'idle') {
+  <app-analysis-progress
+    class="progress"
+    [statuses]="statuses()"
+    [title]="state() === 'error' ? 'Analysis stopped' : 'Analyzing your CV'"
+  />
+} @else {
+  <section class="how-it-works">
+    <div class="step-card">
+      <mat-icon>person_search</mat-icon>
+      <h3>CV Analyzer Agent</h3>
+      <p class="muted">Extracts skills, experience, education and flags CV quality issues.</p>
+    </div>
+    <div class="step-card">
+      <mat-icon>fact_check</mat-icon>
+      <h3>Job Analyzer Agent</h3>
+      <p class="muted">Separates required and preferred skills, experience and education requirements.</p>
+    </div>
+    <div class="step-card">
+      <mat-icon>compare_arrows</mat-icon>
+      <h3>Matching Agent</h3>
+      <p class="muted">Computes a weighted, reproducible score and explains strengths, gaps and next steps.</p>
+    </div>
+  </section>
+}

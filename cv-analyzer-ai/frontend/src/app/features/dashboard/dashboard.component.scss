@@ -1,0 +1,118 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+
+  h1 {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    max-width: 720px;
+    line-height: 1.6;
+  }
+}
+
+.input-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.action-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.analyze-button {
+  min-width: 200px;
+  height: 52px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 12px;
+
+  mat-progress-spinner {
+    display: inline-block;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 600px) {
+    width: 100%;
+  }
+}
+
+.hint {
+  font-size: 0.9rem;
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--app-danger-soft);
+  color: var(--app-danger);
+  border: 1px solid rgba(212, 57, 75, 0.25);
+  flex-wrap: wrap;
+}
+
+.error-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 200px;
+  gap: 2px;
+
+  span {
+    color: var(--app-text);
+  }
+}
+
+.how-it-works {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.step-card {
+  padding: 20px;
+  border-radius: var(--app-radius);
+  border: 1px dashed var(--app-border);
+  background: rgba(255, 255, 255, 0.6);
+
+  mat-icon {
+    color: var(--app-primary);
+  }
+
+  h3 {
+    font-size: 1rem;
+    margin: 8px 0 4px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}

@@ -1,0 +1,41 @@
+<section class="app-card progress-card" aria-live="polite" [attr.aria-busy]="!hasFailure() && progress() < 100">
+  <div class="card-title">
+    <mat-icon>hub</mat-icon>
+    <span>{{ title() }}</span>
+    <span class="percent muted">{{ progress() }}%</span>
+  </div>
+
+  <mat-progress-bar
+    [mode]="hasFailure() ? 'determinate' : 'buffer'"
+    [value]="progress()"
+    [bufferValue]="progress() + 10"
+    [color]="hasFailure() ? 'warn' : 'primary'"
+    aria-label="Overall analysis progress"
+  />
+
+  <ol class="steps">
+    @for (step of statuses(); track step.agent) {
+      <li class="step" [class]="'step ' + step.status">
+        <span class="step-icon" aria-hidden="true">
+          @switch (step.status) {
+            @case ('completed') { <mat-icon>check_circle</mat-icon> }
+            @case ('running') { <mat-progress-spinner mode="indeterminate" diameter="22" strokeWidth="3" /> }
+            @case ('failed') { <mat-icon>error</mat-icon> }
+            @case ('skipped') { <mat-icon>remove_circle_outline</mat-icon> }
+            @default { <mat-icon>radio_button_unchecked</mat-icon> }
+          }
+        </span>
+        <span class="step-body">
+          <span class="step-name">{{ step.agent }}</span>
+          <span class="step-message">{{ step.error ?? step.message }}</span>
+        </span>
+        <span class="step-meta">
+          <span class="visually-hidden">Status: </span>{{ stateLabel(step.status) }}
+          @if (step.duration_ms !== null) {
+            <span class="duration">&middot; {{ formatDuration(step.duration_ms) }}</span>
+          }
+        </span>
+      </li>
+    }
+  </ol>
+</section>

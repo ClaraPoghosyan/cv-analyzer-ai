@@ -1,0 +1,29 @@
+<div
+  class="score"
+  [class]="'score ' + band()"
+  role="meter"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="rounded()"
+  [attr.aria-label]="label() + ': ' + rounded() + '%'"
+>
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="track" cx="60" cy="60" [attr.r]="radius" />
+    <circle
+      class="bar"
+      cx="60"
+      cy="60"
+      [attr.r]="radius"
+      [attr.stroke-dasharray]="circumference"
+      [attr.stroke-dashoffset]="dashOffset()"
+    />
+  </svg>
+  <div class="value">
+    <span class="number" data-testid="score-value">{{ rounded() }}%</span>
+    <span class="label">{{ label() }}</span>
+  </div>
+</div>
+<span class="badge band-badge" [class.success]="band() === 'excellent' || band() === 'good'"
+      [class.warning]="band() === 'fair'" [class.danger]="band() === 'low'">
+  {{ bandLabel() }}
+</span>

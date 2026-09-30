@@ -1,0 +1,67 @@
+<section class="app-card">
+  <div class="card-title">
+    <mat-icon>upload_file</mat-icon>
+    <span>Upload CV</span>
+  </div>
+
+  <input
+    #fileInput
+    type="file"
+    class="visually-hidden"
+    [accept]="accept"
+    (change)="onFileSelected($event)"
+    tabindex="-1"
+    aria-hidden="true"
+  />
+
+  @if (file(); as selected) {
+    <div class="file-card" data-testid="file-card">
+      <span class="file-icon" aria-hidden="true"><mat-icon>{{ fileIcon(selected) }}</mat-icon></span>
+      <div class="file-info">
+        <span class="file-name" [title]="selected.name">{{ selected.name }}</span>
+        <span class="file-meta muted">
+          <span data-testid="file-size">{{ selected.size | fileSize }}</span>
+          &middot;
+          <span data-testid="file-type">{{ fileTypeLabel(selected) }}</span>
+        </span>
+      </div>
+      <button
+        mat-icon-button
+        type="button"
+        (click)="removeFile()"
+        [disabled]="disabled()"
+        matTooltip="Remove file"
+        aria-label="Remove file"
+        data-testid="remove-file"
+      >
+        <mat-icon>delete_outline</mat-icon>
+      </button>
+    </div>
+  } @else {
+    <div
+      class="drop-zone"
+      [class.dragging]="dragging()"
+      [class.disabled]="disabled()"
+      role="button"
+      tabindex="0"
+      [attr.aria-disabled]="disabled()"
+      aria-label="Upload CV file. Drag and drop or press Enter to browse."
+      (click)="openPicker()"
+      (keydown.enter)="openPicker()"
+      (keydown.space)="$event.preventDefault(); openPicker()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <mat-icon class="drop-icon">cloud_upload</mat-icon>
+      <p class="drop-title"><strong>Drag &amp; drop</strong> your CV here or <span class="link">browse</span></p>
+      <p class="drop-hint muted">PDF or DOCX &middot; up to {{ maxSizeMb }} MB</p>
+    </div>
+  }
+
+  @if (error(); as message) {
+    <p class="error" role="alert" data-testid="upload-error">
+      <mat-icon>error_outline</mat-icon>{{ message }}
+    </p>
+  }
+</section>

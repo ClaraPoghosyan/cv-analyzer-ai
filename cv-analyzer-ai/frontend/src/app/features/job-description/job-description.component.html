@@ -1,0 +1,36 @@
+<section class="app-card">
+  <div class="card-title">
+    <mat-icon>work_outline</mat-icon>
+    <span>Job Description</span>
+    <span class="actions">
+      <button mat-button type="button" (click)="loadSample()" [disabled]="disabled() || loadingSample()">
+        <mat-icon>science</mat-icon> Use sample
+      </button>
+      <button mat-button type="button" (click)="clear()" [disabled]="disabled() || length() === 0">
+        <mat-icon>clear_all</mat-icon> Clear
+      </button>
+    </span>
+  </div>
+
+  <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+    <mat-label>Paste the job description</mat-label>
+    <textarea
+      matInput
+      [formControl]="control()"
+      [maxlength]="maxLength"
+      rows="10"
+      placeholder="e.g. We are looking for a Backend Engineer with 3+ years of Python experience..."
+      data-testid="job-description-input"
+    ></textarea>
+    <mat-hint align="end">{{ length() }} / {{ maxLength }}</mat-hint>
+    @if (control().hasError('required') || control().hasError('whitespace')) {
+      <mat-error>A job description is required.</mat-error>
+    } @else if (control().hasError('minlength')) {
+      <mat-error>Please paste at least {{ minLength }} characters.</mat-error>
+    }
+  </mat-form-field>
+
+  @if (sampleError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</section>

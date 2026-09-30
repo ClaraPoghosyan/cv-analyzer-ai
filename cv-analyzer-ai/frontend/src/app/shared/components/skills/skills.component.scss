@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+.skills-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.skills-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  &.matched {
+    color: var(--app-success);
+  }
+
+  &.missing {
+    color: var(--app-danger);
+  }
+
+  &.neutral {
+    color: var(--app-text-muted);
+  }
+}
+
+.count {
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+  background: #eef0f5;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+mat-chip {
+  &.matched {
+    --mat-chip-elevated-container-color: var(--app-success-soft);
+    --mat-chip-label-text-color: var(--app-success);
+    --mat-chip-with-avatar-avatar-color: var(--app-success);
+    --mat-chip-outline-color: transparent;
+  }
+
+  &.missing {
+    --mat-chip-elevated-container-color: var(--app-danger-soft);
+    --mat-chip-label-text-color: var(--app-danger);
+    --mat-chip-with-avatar-avatar-color: var(--app-danger);
+    --mat-chip-outline-color: transparent;
+  }
+
+  mat-icon {
+    color: inherit;
+  }
+}
+
+.empty {
+  margin: 0;
+  font-size: 0.9rem;
+}

@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.app-card {
+  height: 100%;
+}
+
+.card-title {
+  flex-wrap: wrap;
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+textarea {
+  min-height: 180px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.error {
+  color: var(--app-danger);
+  font-size: 0.9rem;
+  margin: 8px 0 0;
+}

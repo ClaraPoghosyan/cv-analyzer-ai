@@ -1,0 +1,40 @@
+<header class="app-header">
+  <div class="header-inner">
+    <a class="brand" routerLink="/" aria-label="CV Analyzer AI home">
+      <span class="brand-logo" aria-hidden="true"><mat-icon>auto_awesome</mat-icon></span>
+      <span class="brand-text">
+        <span class="brand-title">CV Analyzer AI</span>
+        <span class="brand-subtitle">AI-powered CV and Job Description Matching</span>
+      </span>
+    </a>
+
+    @switch (health()?.state) {
+      @case ('online') {
+        <span class="badge success api-status" matTooltip="Backend and AI service are ready">
+          <mat-icon>cloud_done</mat-icon> API online
+        </span>
+      }
+      @case ('misconfigured') {
+        <span class="badge warning api-status" matTooltip="Set ANTHROPIC_API_KEY in backend/.env">
+          <mat-icon>key_off</mat-icon> AI key missing
+        </span>
+      }
+      @case ('offline') {
+        <span class="badge danger api-status" matTooltip="Start the backend on port 8000">
+          <mat-icon>cloud_off</mat-icon> API offline
+        </span>
+      }
+      @default {
+        <span class="badge neutral api-status"><mat-icon>sync</mat-icon> Checking API</span>
+      }
+    }
+  </div>
+</header>
+
+<main class="app-main">
+  <router-outlet />
+</main>
+
+<footer class="app-footer muted">
+  CV Analyzer AI &copy; {{ year }} &middot; Scores are computed transparently from extracted data.
+</footer>

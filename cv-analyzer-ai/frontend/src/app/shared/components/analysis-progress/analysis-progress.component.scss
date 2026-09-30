@@ -1,0 +1,89 @@
+.percent {
+  margin-left: auto;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.steps {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  transition: background-color 0.2s ease;
+
+  &.running {
+    background: var(--app-primary-soft);
+  }
+
+  &.failed {
+    background: var(--app-danger-soft);
+  }
+}
+
+.step-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+
+  .completed & {
+    color: var(--app-success);
+  }
+
+  .failed & {
+    color: var(--app-danger);
+  }
+
+  .pending &,
+  .skipped & {
+    color: #b3b6c6;
+  }
+}
+
+.step-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.step-name {
+  font-weight: 600;
+
+  .pending &,
+  .skipped & {
+    color: var(--app-text-muted);
+  }
+}
+
+.step-message {
+  font-size: 0.85rem;
+  color: var(--app-text-muted);
+
+  .failed & {
+    color: var(--app-danger);
+  }
+}
+
+.step-meta {
+  font-size: 0.8rem;
+  color: var(--app-text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .step-meta {
+    display: none;
+  }
+}
