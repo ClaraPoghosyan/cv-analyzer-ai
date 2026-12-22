@@ -3,7 +3,17 @@ import json
 
 from fastapi.testclient import TestClient
 
-from app.agents import AnalysisOrchestrator, CVAnalyzerAgent, JobAnalyzerAgent, MatchingAgent
+from app.agents import (
+    AnalysisOrchestrator,
+    CareerAgent,
+    CVParsingAgent,
+    ExportAgent,
+    JobAnalysisAgent,
+    MatchingAgent,
+    MLAgent,
+)
+from app.ml.catalog import load_role_catalog
+from app.ml.role_model import RoleModel
 from app.exceptions import AIInvalidResponseError, AITimeoutError, AnalysisError
 from app.models.analysis import DocumentInfo
 from app.models.candidate import CandidateProfile
@@ -11,6 +21,15 @@ from app.models.job import JobRequirements
 from tests.fixtures import FakeAIService
 
 PDF_MIME = "application/pdf"
+
+AGENT_NAMES = [
+    "CV Parsing Agent",
+    "Job Description Analysis Agent",
+    "Matching and Evaluation Agent",
+    "Machine Learning Agent",
+    "Career Development Agent",
+    "Export System Agent",
+]
 
 
 def post_analysis(client: TestClient, pdf: bytes, job_description: str, path: str = "/api/analysis"):
@@ -39,17 +58,20 @@ def test_analysis_returns_full_result(
         "page_count": 1,
         "character_count": body["document"]["character_count"],
     }
-    assert [s["agent"] for s in body["agent_statuses"]] == [
-        "CV Analyzer Agent",
-        "Job Analyzer Agent",
-        "Matching Agent",
-        "Final Report",
-    ]
+    assert [s["agent"] for s in body["agent_statuses"]] == AGENT_NAMES
     assert all(s["status"] == "completed" for s in body["agent_statuses"])
-    # Each agent uses its own system prompt.
-    assert len({call["system_prompt"] for call in fake_ai.calls}) == 3
+    # The four LLM-backed agents each use their own system prompt; ML and Export use no LLM.
+    assert len({call["system_prompt"] for call in fake_ai.calls}) == 4
+    assert {call["agent"] for call in fake_ai.calls} == {AGENT_NAMES[0], AGENT_NAMES[1], AGENT_NAMES[2], AGENT_NAMES[4]}
+    # New agent outputs are present.
+    assert body["cv_validation"]["completeness_score"] == 100
+    assert body["job_insights"]["requirements"]
+    assert body["ml_analysis"]["model"]["status"] == "trained"
+    assert body["career_report"]["narrative_source"] == "ai"
+    assert body["report"]["available_formats"] == ["pdf", "docx"]
+    assert body["report"]["sections_missing"] == []
     # Contact details are not forwarded to the matching agent.
-    matching_call = next(call for call in fake_ai.calls if call["agent"] == "Matching Agent")
+    matching_call = next(call for call in fake_ai.calls if call["agent"] == "Matching and Evaluation Agent")
     assert "alex.morgan@example.com" not in matching_call["user_content"]
 
 
@@ -107,10 +129,12 @@ def test_analysis_maps_ai_failures_and_reports_agent_statuses(
     assert body["error"]["code"] == "ai_invalid_response"
     statuses = {s["agent"]: s["status"] for s in body["agent_statuses"]}
     assert statuses == {
-        "CV Analyzer Agent": "completed",
-        "Job Analyzer Agent": "failed",
-        "Matching Agent": "skipped",
-        "Final Report": "skipped",
+        "CV Parsing Agent": "completed",
+        "Job Description Analysis Agent": "failed",
+        "Matching and Evaluation Agent": "skipped",
+        "Machine Learning Agent": "skipped",
+        "Career Development Agent": "skipped",
+        "Export System Agent": "skipped",
     }
 
 
@@ -172,9 +196,7 @@ def test_orchestrator_times_out() -> None:
             return await super().generate_structured(**kwargs)
 
     ai = SlowAI()
-    orchestrator = AnalysisOrchestrator(
-        CVAnalyzerAgent(ai), JobAnalyzerAgent(ai), MatchingAgent(ai), timeout_seconds=0.05, model_name="fake"  # type: ignore[arg-type]
-    )
+    orchestrator = build_orchestrator(ai, timeout_seconds=0.05)
     document = DocumentInfo(filename="cv.pdf", file_type="pdf", size_bytes=1, page_count=1, character_count=1)
 
     try:
@@ -182,6 +204,19 @@ def test_orchestrator_times_out() -> None:
     except AnalysisError as exc:
         assert exc.status_code == 504
         states = [s.status for s in exc.agent_statuses]
-        assert states == ["failed", "failed", "skipped", "skipped"]
+        assert states == ["failed", "failed", "skipped", "skipped", "skipped", "skipped"]
     else:
         raise AssertionError("expected a timeout")
+
+
+def build_orchestrator(ai: FakeAIService, timeout_seconds: float = 30, **overrides: object) -> AnalysisOrchestrator:
+    agents: dict[str, object] = {
+        "cv_agent": CVParsingAgent(ai),  # type: ignore[arg-type]
+        "job_agent": JobAnalysisAgent(ai),  # type: ignore[arg-type]
+        "matching_agent": MatchingAgent(ai),  # type: ignore[arg-type]
+        "ml_agent": MLAgent(RoleModel.train(load_role_catalog())),
+        "career_agent": CareerAgent(ai),  # type: ignore[arg-type]
+        "export_agent": ExportAgent(),
+    }
+    agents.update(overrides)
+    return AnalysisOrchestrator(**agents, timeout_seconds=timeout_seconds, model_name="fake")  # type: ignore[arg-type]

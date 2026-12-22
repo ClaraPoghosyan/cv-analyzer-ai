@@ -1,15 +1,22 @@
 import {
   HttpClient,
   HttpDownloadProgressEvent,
+  HttpErrorResponse,
   HttpEvent,
   HttpEventType,
 } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, Subscriber, catchError, throwError } from 'rxjs';
+import { Observable, Subscriber, catchError, from, map, switchMap, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { AgentStatus, AnalysisResult, AnalysisStreamEvent } from '../models/analysis.model';
+import { ExportFormat } from '../models/career.model';
 import { ApiError, fallbackMessage, toApiError } from '../utils/api-error';
+
+export interface ExportedFile {
+  blob: Blob;
+  filename: string;
+}
 
 export type AnalysisProgressEvent =
   | { type: 'status'; agentStatuses: AgentStatus[] }
@@ -56,6 +63,35 @@ export class AnalysisService {
         });
       return () => subscription.unsubscribe();
     });
+  }
+
+  /**
+   * Asks the Export System Agent to render a finished analysis as PDF or DOCX.
+   * The result is sent back as JSON, so the AI agents are not run again.
+   */
+  exportReport(result: AnalysisResult, format: ExportFormat): Observable<ExportedFile> {
+    return this.http
+      .post(`${this.baseUrl}/analysis/export`, result, {
+        params: { format },
+        observe: 'response',
+        responseType: 'blob',
+      })
+      .pipe(
+        map((response) => ({
+          blob: response.body ?? new Blob(),
+          filename: filenameFrom(response.headers.get('Content-Disposition')) ?? `cv-analysis.${format}`,
+        })),
+        catchError((error: unknown) =>
+          // Error bodies arrive as a Blob because of responseType: 'blob'; decode the JSON first.
+          error instanceof HttpErrorResponse && error.error instanceof Blob
+            ? from(error.error.text()).pipe(
+                switchMap((text) =>
+                  throwError(() => toApiError(new HttpErrorResponse({ error: text, status: error.status }))),
+                ),
+              )
+            : throwError(() => toApiError(error)),
+        ),
+      );
   }
 
   private buildFormData(cvFile: File, jobDescription: string): FormData {
@@ -114,4 +150,9 @@ export class AnalysisService {
         break;
     }
   }
+}
+
+function filenameFrom(disposition: string | null): string | null {
+  const match = disposition?.match(/filename="?([^";]+)"?/i);
+  return match ? match[1] : null;
 }

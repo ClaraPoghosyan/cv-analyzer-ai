@@ -1,7 +1,9 @@
 # CV Analyzer AI — Backend
 
-FastAPI service that parses CVs (PDF/DOCX), runs three Claude agents through an orchestrator and returns a
-structured, deterministically scored match report. See the [root README](../README.md) for the full
+FastAPI service that parses CVs (PDF/DOCX) and runs six agents through an orchestrator (CV Parsing, Job
+Description Analysis, Matching and Evaluation, Machine Learning, Career Development, Export System), returning a
+structured, deterministically scored match report with ML insights, a career plan and PDF/DOCX export. See
+[`../docs/MULTI_AGENT_SYSTEM.md`](../docs/MULTI_AGENT_SYSTEM.md) for the full documentation and the [root README](../README.md) for the
 architecture, scoring logic and API reference.
 
 ## Setup
@@ -25,6 +27,8 @@ uvicorn app.main:app --reload
 | GET | `/api/health` | Health check (`{"status": "ok", ...}`) |
 | POST | `/api/analysis` | `cv_file` + `job_description` → `AnalysisResult` JSON |
 | POST | `/api/analysis/stream` | Same input; NDJSON stream of agent status events then the result |
+| POST | `/api/analysis/export?format=pdf\|docx` | `AnalysisResult` JSON body → downloadable report |
+| GET | `/api/ml/model` | ML model status and evaluation metrics |
 
 ## Layout
 
@@ -34,12 +38,23 @@ app/
 ├── config.py            # Settings from environment / .env
 ├── dependencies.py      # dependency injection providers
 ├── exceptions.py        # domain errors with HTTP status + stable error codes
-├── api/routes/          # health.py, analysis.py
-├── agents/              # base_agent, cv_analyzer_agent, job_analyzer_agent, matching_agent, orchestrator
-├── models/              # candidate.py, job.py, analysis.py (Pydantic)
-├── services/            # ai_service.py (Claude client), document_parser.py, scoring.py
+├── api/routes/          # health.py, analysis.py (+ export), ml.py
+├── agents/              # base_agent, cv_parsing, job_analysis, matching, ml, career, export agents; orchestrator; cache
+├── ml/                  # TF-IDF similarity, K-Means role model, train CLI, data/role_catalog.json
+├── export/              # report builder, matplotlib charts, PDF (reportlab) and DOCX renderers
+├── data/                # learning_resources.json
+├── models/              # candidate, job, analysis, ml, career, report (Pydantic)
+├── services/            # ai_service, document_parser, scoring, cv_validation, job_insights, career_planner
 └── utils/logger.py      # JSON logging with request IDs
 ```
+
+## ML model
+
+```bash
+python -m app.ml.train      # train + save to app/ml/artifacts/, print silhouette / ARI / purity
+```
+
+The app also trains automatically on startup if the saved model is missing or stale.
 
 ## Tests
 

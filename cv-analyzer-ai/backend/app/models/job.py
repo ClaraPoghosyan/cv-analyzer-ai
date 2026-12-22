@@ -41,3 +41,33 @@ class JobRequirements(BaseModel):
     languages: list[str] = Field(default_factory=list, description="Spoken languages required.")
     technologies: list[str] = Field(default_factory=list, description="All technologies mentioned anywhere.")
     soft_skills: list[str] = Field(default_factory=list)
+
+
+# --- Job Description Analysis Agent output (Agent 2) -----------------------------
+
+RequirementCategory = Literal["technical_skill", "soft_skill", "certification", "education", "experience", "language"]
+RequirementImportance = Literal["critical", "high", "medium", "low"]
+RequirementSource = Literal["required", "preferred", "mentioned"]
+
+
+class ClassifiedRequirement(BaseModel):
+    name: str
+    category: RequirementCategory
+    importance: RequirementImportance
+    source: RequirementSource = Field(description="Where the requirement came from in the extracted job profile.")
+    mentions: int = Field(ge=0, description="How often the requirement is mentioned in the job description text.")
+    reason: str = Field(description="Why this importance level was assigned.")
+
+
+class JobInsights(BaseModel):
+    """Requirements classified by importance and type (computed in Python, not by the LLM)."""
+
+    requirements: list[ClassifiedRequirement]
+    importance_counts: dict[RequirementImportance, int]
+    category_counts: dict[RequirementCategory, int]
+    corrections: list[str] = Field(description="Automatic fixes applied to the extracted requirements.")
+
+
+class JobAnalysisResult(BaseModel):
+    requirements: JobRequirements
+    insights: JobInsights

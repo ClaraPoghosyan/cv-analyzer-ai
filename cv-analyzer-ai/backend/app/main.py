@@ -12,9 +12,12 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.agents.cache import AgentResultCache
 from app.api import api_router
 from app.config import get_settings
 from app.exceptions import AnalysisError, AppError
+from app.ml.catalog import load_role_catalog
+from app.ml.role_model import load_or_train
 from app.models.analysis import ErrorDetail, ErrorResponse
 from app.services.ai_service import AIService
 from app.utils.logger import configure_logging, get_logger, request_id_var
@@ -78,6 +81,9 @@ class RequestContextMiddleware:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.ai_service = AIService(settings)
+    app.state.agent_cache = AgentResultCache(settings.agent_cache_ttl_seconds, settings.agent_cache_max_entries)
+    # Load the persisted ML model, or train it (milliseconds) if missing/stale.
+    app.state.role_model = load_or_train(settings.ml_model_dir, load_role_catalog())
     if not settings.ai_configured:
         logger.warning("ai_not_configured", extra={"hint": "Set ANTHROPIC_API_KEY in backend/.env"})
     logger.info("application_started", extra={"model": settings.anthropic_model, "cors_origins": settings.cors_origins})
@@ -95,9 +101,10 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=settings.app_version,
         description=(
-            "AI-powered CV and job description matching. Three independent Claude agents "
-            "(CV Analyzer, Job Analyzer, Matching) are coordinated by an orchestrator; the match "
-            "score is computed deterministically from their structured output."
+            "AI-powered CV and job description matching by six cooperating agents: CV Parsing, "
+            "Job Description Analysis, Matching and Evaluation, Machine Learning (scikit-learn), "
+            "Career Development and Export System (PDF/DOCX), coordinated by an orchestrator. "
+            "The match score is computed deterministically from the agents' structured output."
         ),
         lifespan=lifespan,
         docs_url="/docs",
@@ -113,7 +120,7 @@ def create_app() -> FastAPI:
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type", "Accept"],
-        expose_headers=["X-Request-ID"],
+        expose_headers=["X-Request-ID", "Content-Disposition"],
     )
 
     @app.exception_handler(AnalysisError)

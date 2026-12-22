@@ -81,3 +81,22 @@ export interface CandidateProfile {
   achievements: string[];
   cv_quality_issues: CVQualityIssue[];
 }
+
+// --- CV Parsing Agent validation report (backend: CVValidationReport) ---
+export type CVSection =
+  | 'contact'
+  | 'summary'
+  | 'skills'
+  | 'experience'
+  | 'education'
+  | 'certifications'
+  | 'languages';
+
+export interface CVValidationReport {
+  completeness_score: number;
+  present_sections: CVSection[];
+  missing_sections: CVSection[];
+  corrections: string[];
+  warnings: string[];
+  computed_experience_years: number | null;
+}

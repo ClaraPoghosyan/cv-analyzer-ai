@@ -30,3 +30,29 @@ export interface JobRequirements {
   technologies: string[];
   soft_skills: string[];
 }
+
+// --- Job Description Analysis Agent insights (backend: JobInsights) ---
+export type RequirementCategory =
+  | 'technical_skill'
+  | 'soft_skill'
+  | 'certification'
+  | 'education'
+  | 'experience'
+  | 'language';
+export type RequirementImportance = 'critical' | 'high' | 'medium' | 'low';
+
+export interface ClassifiedRequirement {
+  name: string;
+  category: RequirementCategory;
+  importance: RequirementImportance;
+  source: 'required' | 'preferred' | 'mentioned';
+  mentions: number;
+  reason: string;
+}
+
+export interface JobInsights {
+  requirements: ClassifiedRequirement[];
+  importance_counts: Record<RequirementImportance, number>;
+  category_counts: Partial<Record<RequirementCategory, number>>;
+  corrections: string[];
+}

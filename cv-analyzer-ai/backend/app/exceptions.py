@@ -112,6 +112,21 @@ class AIRefusalError(AIServiceError):
 # --- Orchestration --------------------------------------------------------------
 
 
+class AgentContractError(AppError):
+    """An agent received or produced data that violates its declared contract (a programming error)."""
+
+    status_code = 500
+    code = "agent_contract_violation"
+    default_message = "An internal processing step produced invalid data. Please try again later."
+
+
+class ExportError(AppError):
+    status_code = 500
+    code = "export_failed"
+    default_message = "The report could not be generated. Please try again."
+
+
+
 class AnalysisError(AppError):
     """Raised by the orchestrator when an agent fails; carries agent statuses for the UI."""
 

@@ -1,4 +1,5 @@
 import os
+import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -7,6 +8,8 @@ import pytest
 # Tests must never call the real API or depend on a developer's local .env.
 os.environ["ANTHROPIC_API_KEY"] = ""
 os.environ["FRONTEND_URL"] = "http://localhost:4200"
+# Trained ML artifacts go to a throwaway directory, never into the source tree.
+os.environ["ML_MODEL_DIR"] = tempfile.mkdtemp(prefix="cv-analyzer-ml-")
 
 from fastapi.testclient import TestClient  # noqa: E402
 

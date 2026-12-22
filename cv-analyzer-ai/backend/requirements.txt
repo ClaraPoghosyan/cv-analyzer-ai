@@ -14,6 +14,15 @@ anthropic==1.9.0
 pymupdf==1.28.2
 python-docx==1.2.0
 
+# Machine Learning Agent (TF-IDF, cosine similarity, LSA, K-Means; joblib model persistence)
+scikit-learn==1.10.0
+numpy==2.5.5
+joblib==1.6.0
+
+# Export System Agent (PDF via reportlab, charts via matplotlib; DOCX uses python-docx above)
+reportlab==5.1.3
+matplotlib==3.11.2
+
 # Testing
 pytest==9.1.1
 httpx==0.28.1

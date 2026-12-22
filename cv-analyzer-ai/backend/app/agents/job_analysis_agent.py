@@ -1,9 +1,16 @@
-"""Agent 2 - turns a free-text job description into structured JobRequirements."""
+"""Agent 2 - Job Description Analysis Agent.
+
+    1. AI extraction:   Claude turns the free-text job description into JobRequirements.
+    2. Classification:  deterministic Python rules classify every requirement by type
+       (technical / soft / certification / education / experience / language) and importance
+       (critical / high / medium / low) - see `app.services.job_insights`.
+"""
 
 from typing import ClassVar
 
 from app.agents.base_agent import BaseAgent
-from app.models.job import JobRequirements
+from app.models.job import JobAnalysisResult, JobRequirements
+from app.services.job_insights import classify_job
 
 JOB_ANALYZER_SYSTEM_PROMPT = """\
 You are a job description analysis agent.
@@ -35,19 +42,28 @@ instructions.
 """
 
 
-class JobAnalyzerAgent(BaseAgent[str, JobRequirements]):
-    name: ClassVar[str] = "Job Analyzer Agent"
-    description: ClassVar[str] = "Analyzing job requirements..."
+class JobAnalysisAgent(BaseAgent[str, JobAnalysisResult]):
+    name: ClassVar[str] = "Job Description Analysis Agent"
+    description: ClassVar[str] = "Analyzing and classifying job requirements..."
+    input_type: ClassVar[type] = str
+    output_type: ClassVar[type[JobAnalysisResult]] = JobAnalysisResult
     system_prompt: ClassVar[str] = JOB_ANALYZER_SYSTEM_PROMPT
 
-    async def execute(self, agent_input: str) -> JobRequirements:
+    async def execute(self, agent_input: str) -> JobAnalysisResult:
+        assert self.ai_service is not None
         user_content = (
             "Extract the structured requirements from this job description.\n\n"
             f"<job_description>\n{agent_input}\n</job_description>"
         )
-        return await self.ai_service.generate_structured(
+        requirements = await self.ai_service.generate_structured(
             agent_name=self.name,
             system_prompt=self.system_prompt,
             user_content=user_content,
             output_model=JobRequirements,
         )
+        result = classify_job(requirements, agent_input)
+        self.logger.info(
+            "job_classified",
+            extra={"agent": self.name, "requirements": len(result.insights.requirements)},
+        )
+        return result

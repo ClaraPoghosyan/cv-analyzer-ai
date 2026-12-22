@@ -107,6 +107,35 @@ describe('AnalysisService', () => {
 
     expect(error?.status).toBe(504);
     expect(error?.code).toBe('ai_timeout');
-    expect(error?.agentStatuses.length).toBe(4);
+    expect(error?.agentStatuses.length).toBe(6);
+  });
+
+  it('exports a report as a blob with the server-provided filename', () => {
+    let received: { blob: Blob; filename: string } | undefined;
+    const result = mockAnalysisResult();
+    service.exportReport(result, 'docx').subscribe((file) => (received = file));
+
+    const req = http.expectOne((r) => r.url === `${environment.apiUrl}/analysis/export`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.params.get('format')).toBe('docx');
+    expect(req.request.body).toEqual(result);
+    req.flush(new Blob(['docx-bytes']), {
+      headers: { 'Content-Disposition': 'attachment; filename="cv-analysis-alex-morgan.docx"' },
+    });
+    expect(received?.filename).toBe('cv-analysis-alex-morgan.docx');
+  });
+
+  it('decodes JSON error bodies returned for export requests', async () => {
+    const errorPromise = new Promise<ApiError>((resolve) =>
+      service.exportReport(mockAnalysisResult(), 'pdf').subscribe({ error: (e: ApiError) => resolve(e) }),
+    );
+    const req = http.expectOne((r) => r.url === `${environment.apiUrl}/analysis/export`);
+    req.flush(new Blob([JSON.stringify({ error: { code: 'export_failed', message: 'Report failed.' } })]), {
+      status: 500,
+      statusText: 'Server Error',
+    });
+    const error = await errorPromise;
+    expect(error.code).toBe('export_failed');
+    expect(error.message).toBe('Report failed.');
   });
 });

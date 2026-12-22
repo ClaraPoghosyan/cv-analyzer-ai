@@ -3,6 +3,8 @@
 * `POST /api/analysis`         - returns the complete AnalysisResult as JSON.
 * `POST /api/analysis/stream`  - same input; streams NDJSON progress events so the
   UI can display live agent statuses, followed by a final `result` or `error` event.
+* `POST /api/analysis/export`  - Export System Agent: renders a previously returned
+  AnalysisResult (JSON body) as a downloadable PDF or DOCX report.
 """
 
 import asyncio
@@ -10,15 +12,17 @@ import json
 from collections.abc import AsyncIterator
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Body, Depends, File, Form, Query, UploadFile
+from fastapi.responses import Response, StreamingResponse
 
+from app.agents.export_agent import ExportAgent, ExportInput
 from app.agents.orchestrator import AnalysisOrchestrator
 from app.config import Settings
-from app.dependencies import SettingsDep, get_document_parser, get_orchestrator
+from app.dependencies import SettingsDep, get_export_agent, get_orchestrator
 from app.exceptions import AnalysisError, AppError, ContentTooLongError, EmptyJobDescriptionError
 from app.models.analysis import AgentStatus, AnalysisResult, DocumentInfo, ErrorResponse
-from app.services.document_parser import DocumentParser, ParsedDocument
+from app.models.report import ExportFormat
+from app.services.document_parser import ParsedDocument
 from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -36,6 +40,8 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
     503: {"model": ErrorResponse, "description": "AI service not configured"},
     504: {"model": ErrorResponse, "description": "Analysis timed out"},
 }
+
+MEDIA_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 CvFile = Annotated[UploadFile | None, File(description="CV document (.pdf or .docx, max 10 MB)")]
 JobDescription = Annotated[str, Form(description="Job description as plain text")]
@@ -74,13 +80,12 @@ def to_document_info(parsed: ParsedDocument) -> DocumentInfo:
 )
 async def analyze(
     settings: SettingsDep,
-    parser: Annotated[DocumentParser, Depends(get_document_parser)],
     orchestrator: Annotated[AnalysisOrchestrator, Depends(get_orchestrator)],
     cv_file: CvFile = None,
     job_description: JobDescription = "",
 ) -> AnalysisResult:
     jd_text = validate_job_description(job_description, settings)
-    parsed = await parser.parse(cv_file)
+    parsed = await orchestrator.cv_agent.load_document(cv_file)
     return await orchestrator.analyze(parsed.text, jd_text, to_document_info(parsed))
 
 
@@ -110,14 +115,13 @@ def _statuses_payload(statuses: list[AgentStatus]) -> list[dict[str, Any]]:
 )
 async def analyze_stream(
     settings: SettingsDep,
-    parser: Annotated[DocumentParser, Depends(get_document_parser)],
     orchestrator: Annotated[AnalysisOrchestrator, Depends(get_orchestrator)],
     cv_file: CvFile = None,
     job_description: JobDescription = "",
 ) -> StreamingResponse:
     # Input validation happens before streaming so it maps to regular HTTP error codes.
     jd_text = validate_job_description(job_description, settings)
-    parsed = await parser.parse(cv_file)
+    parsed = await orchestrator.cv_agent.load_document(cv_file)
     document = to_document_info(parsed)
 
     queue: asyncio.Queue[bytes | None] = asyncio.Queue()
@@ -173,4 +177,32 @@ async def analyze_stream(
         event_stream(),
         media_type="application/x-ndjson",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@router.post(
+    "/analysis/export",
+    responses={
+        200: {
+            "content": {"application/pdf": {}, MEDIA_DOCX: {}},
+            "description": "The report file, sent as an attachment.",
+        },
+        422: {"model": ErrorResponse, "description": "Invalid analysis payload or format"},
+        500: {"model": ErrorResponse, "description": "Report generation failed"},
+    },
+    summary="Export an analysis result as a PDF or DOCX report",
+)
+async def export_report(
+    export_agent: Annotated[ExportAgent, Depends(get_export_agent)],
+    analysis: Annotated[AnalysisResult, Body(description="An AnalysisResult returned by /api/analysis")],
+    format: Annotated[ExportFormat, Query(description="Report format: pdf or docx")] = "pdf",  # noqa: A002
+) -> Response:
+    report = await export_agent.run(ExportInput(analysis=analysis, format=format))
+    return Response(
+        content=report.content,
+        media_type=report.media_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="{report.filename}"',
+            "Cache-Control": "no-store",
+        },
     )

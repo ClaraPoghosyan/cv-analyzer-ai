@@ -5,8 +5,11 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.models.candidate import CandidateProfile
-from app.models.job import JobRequirements
+from app.models.candidate import CandidateProfile, CVValidationReport
+from app.models.career import CareerReport
+from app.models.job import JobInsights, JobRequirements
+from app.models.ml import MLAnalysis
+from app.models.report import ReportManifest
 
 AgentState = Literal["pending", "running", "completed", "failed", "skipped"]
 ScoreKey = Literal["required_skills", "experience", "education", "certifications", "preferred_skills"]
@@ -97,6 +100,13 @@ class AnalysisResult(BaseModel):
     document: DocumentInfo
     model: str
     processing_time: float = Field(description="Total processing time in seconds.")
+    # Added by the 6-agent upgrade. Optional so older clients/payloads stay valid, and so a
+    # non-critical agent (ML, Career, Export) can fail without failing the whole analysis.
+    cv_validation: CVValidationReport | None = None
+    job_insights: JobInsights | None = None
+    ml_analysis: MLAnalysis | None = None
+    career_report: CareerReport | None = None
+    report: ReportManifest | None = None
 
 
 class HealthResponse(BaseModel):

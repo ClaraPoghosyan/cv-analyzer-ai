@@ -10,12 +10,21 @@
       </p>
     </div>
     <div class="header-actions">
+      <button mat-stroked-button type="button" (click)="download('pdf')" [disabled]="exporting() !== null" data-testid="download-pdf">
+        <mat-icon>picture_as_pdf</mat-icon> {{ exporting() === 'pdf' ? 'Generating...' : 'Download PDF' }}
+      </button>
+      <button mat-stroked-button type="button" (click)="download('docx')" [disabled]="exporting() !== null" data-testid="download-docx">
+        <mat-icon>description</mat-icon> {{ exporting() === 'docx' ? 'Generating...' : 'Download DOCX' }}
+      </button>
       <button mat-stroked-button type="button" (click)="print()"><mat-icon>print</mat-icon> Print</button>
       <button mat-flat-button type="button" (click)="newAnalysis()" data-testid="new-analysis">
         <mat-icon>add</mat-icon> New analysis
       </button>
     </div>
   </header>
+  @if (exportError(); as message) {
+    <p class="status-line status-bad export-error" role="alert"><mat-icon>error_outline</mat-icon> {{ message }}</p>
+  }
 
   <div class="grid">
     <!-- Match score -->
@@ -156,6 +165,115 @@
       <div class="card-title"><mat-icon>tips_and_updates</mat-icon><span>Recommendations</span></div>
       <app-recommendations [recommendations]="r.match.recommendations" />
     </section>
+
+    <!-- Machine Learning Agent -->
+    @if (r.ml_analysis; as ml) {
+      <section class="app-card span-2" data-testid="ml-card">
+        <div class="card-title">
+          <mat-icon>model_training</mat-icon>
+          <span>Machine learning insights</span>
+          <span class="muted small title-note">TF-IDF + cosine similarity, K-Means clustering (scikit-learn)</span>
+        </div>
+        <dl class="facts">
+          <div>
+            <dt>Text similarity (cosine)</dt>
+            <dd>{{ ml.text_similarity.cosine_similarity | number: '1.3-3' }}</dd>
+          </div>
+          <div>
+            <dt>More similar than</dt>
+            <dd>{{ ml.text_similarity.percentile_vs_reference_roles | number: '1.0-0' }}% of reference roles</dd>
+          </div>
+          @if (ml.cluster) {
+            <div><dt>Job-family cluster</dt><dd>{{ ml.cluster.label }}</dd></div>
+          }
+          @if (ml.model.evaluation; as ev) {
+            <div>
+              <dt>Clustering quality</dt>
+              <dd matTooltip="Computed when the model was trained on the reference role catalog.">
+                silhouette {{ ev.silhouette | number: '1.2-2' }} &middot; ARI {{ ev.adjusted_rand_index | number: '1.2-2' }}
+              </dd>
+            </div>
+          }
+        </dl>
+        @if (ml.agreement; as agreement) {
+          <p class="status-line" [class]="'status-line ' + (agreement.consistent ? 'status-ok' : 'status-bad')">
+            <mat-icon>{{ agreement.consistent ? 'check_circle' : 'warning_amber' }}</mat-icon>
+            {{ agreement.note }}
+          </p>
+        }
+        <div class="skills-grid">
+          <app-skills title="Terms driving the similarity" [skills]="sharedTerms()" variant="matched" emptyText="No shared terms." />
+          <app-skills title="Distinctive job terms missing from the CV" [skills]="missingTerms()" variant="missing" emptyText="None." />
+        </div>
+        @if (ml.role_predictions.length) {
+          <h4 class="sub-heading">Closest reference roles</h4>
+          <ul class="role-list">
+            @for (role of ml.role_predictions; track role.role_id) {
+              <li>
+                <span class="role-title">{{ role.title }} <span class="muted small">{{ role.family }}</span></span>
+                <mat-progress-bar mode="determinate" [value]="role.similarity * 100" [attr.aria-label]="role.title" />
+                <span class="role-score">{{ role.similarity | number: '1.2-2' }}</span>
+              </li>
+            }
+          </ul>
+        }
+        @for (warning of ml.warnings; track $index) {
+          <p class="muted small">{{ warning }}</p>
+        }
+      </section>
+    }
+
+    <!-- Career Development Agent -->
+    @if (r.career_report; as cr) {
+      <section class="app-card span-2" data-testid="career-card">
+        <div class="card-title">
+          <mat-icon>school</mat-icon>
+          <span>Career development plan</span>
+          <span class="muted small title-note">{{ cr.narrative_source === 'ai' ? 'Written by AI from computed facts' : 'Rule-based summary' }}</span>
+        </div>
+        <p class="summary">{{ cr.summary }}</p>
+        <h4 class="sub-heading">Action plan</h4>
+        <ol class="plain-list action-plan">
+          @for (step of cr.action_plan; track $index) { <li>{{ step }}</li> }
+        </ol>
+        @if (cr.learning_path.length) {
+          <h4 class="sub-heading">Learning path</h4>
+          <ol class="learning-path">
+            @for (step of cr.learning_path; track step.order) {
+              <li>
+                <div><strong>{{ step.skill }}</strong> <span class="badge neutral">{{ phaseLabel(step.phase) }}</span></div>
+                <p class="small">{{ step.action }}</p>
+                <p class="small resources">
+                  @for (res of step.resources; track $index) {
+                    @if (res.url) {
+                      <a [href]="res.url" target="_blank" rel="noopener noreferrer">{{ res.title }}</a>
+                    } @else {
+                      <span class="muted">{{ res.title }}</span>
+                    }
+                  }
+                </p>
+              </li>
+            }
+          </ol>
+        }
+        @if (cr.certifications.length) {
+          <h4 class="sub-heading">Suggested certifications</h4>
+          <ul class="plain-list">
+            @for (cert of cr.certifications; track cert.name) {
+              <li><strong>{{ cert.name }}</strong> <span class="muted small">{{ cert.reason }}</span></li>
+            }
+          </ul>
+        }
+        @if (cr.suitable_roles.length) {
+          <h4 class="sub-heading">Suitable roles</h4>
+          <ul class="plain-list">
+            @for (role of cr.suitable_roles; track role.title) {
+              <li><strong>{{ role.title }}</strong> <span class="muted small">{{ role.rationale }}</span></li>
+            }
+          </ul>
+        }
+      </section>
+    }
 
     <!-- CV quality -->
     <section class="app-card span-2" data-testid="cv-quality">

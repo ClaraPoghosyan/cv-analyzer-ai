@@ -30,15 +30,93 @@ T = TypeVar("T", bound=BaseModel)
 FALLBACK_BETA_HEADER = "server-side-fallback-2026-07-01"
 
 
+# Each nullable field multiplies the size of the grammar Claude compiles for the
+# schema; with ~25 of them (CandidateProfile) the API rejects it as "too large".
+# Nullable strings/numbers are therefore sent as plain types with a sentinel for
+# "unknown", and the sentinel is turned back into `None` before validation.
+NULL_SENTINELS: dict[str, Any] = {"string": "", "number": -1}
+
+
 def build_output_schema(model: type[BaseModel]) -> dict[str, Any]:
     """Convert a Pydantic model into a JSON schema accepted by Claude structured outputs.
 
     Every property is marked as required so the model always emits each field
-    explicitly (nullable fields use `null`), which keeps extraction exhaustive.
+    explicitly, which keeps extraction exhaustive. Nullable strings and numbers
+    use a sentinel ("" / -1) instead of `null` - see `NULL_SENTINELS`.
     """
+    schema = _base_schema(model)
+    _collapse_nullable_scalars(schema)
+    return schema
+
+
+def parse_output(model: type[T], text: str) -> T:
+    """Parse Claude's JSON reply, mapping the "unknown" sentinels back to `None`."""
+    data = json.loads(text)
+    schema = _base_schema(model)
+    return model.model_validate(_restore_nulls(data, schema, schema.get("$defs", {})))
+
+
+def _base_schema(model: type[BaseModel]) -> dict[str, Any]:
     schema = anthropic.transform_schema(model)
     _require_all_properties(schema)
     return schema
+
+
+def _nullable_scalar_type(node: Any) -> str | None:
+    """Return "string"/"number" for `anyOf: [{type: X}, {type: null}]`, else None."""
+    if not isinstance(node, dict):
+        return None
+    any_of = node.get("anyOf")
+    if not isinstance(any_of, list) or len(any_of) != 2 or {"type": "null"} not in any_of:
+        return None
+    other = next(option for option in any_of if option != {"type": "null"})
+    if set(other) == {"type"} and other["type"] in NULL_SENTINELS:
+        return other["type"]
+    return None
+
+
+def _collapse_nullable_scalars(node: Any) -> None:
+    if isinstance(node, list):
+        for item in node:
+            _collapse_nullable_scalars(item)
+        return
+    if not isinstance(node, dict):
+        return
+    scalar_type = _nullable_scalar_type(node)
+    if scalar_type is not None:
+        del node["anyOf"]
+        node["type"] = scalar_type
+        hint = f"Use {json.dumps(NULL_SENTINELS[scalar_type])} if unknown."
+        node["description"] = f"{node['description']}\n\n{hint}" if node.get("description") else hint
+        return
+    for child in node.values():
+        _collapse_nullable_scalars(child)
+
+
+def _restore_nulls(data: Any, schema: Any, defs: dict[str, Any]) -> Any:
+    """Walk `data` alongside the uncollapsed schema and replace sentinels with `None`."""
+    if not isinstance(schema, dict):
+        return data
+    ref = schema.get("$ref")
+    if isinstance(ref, str) and ref.startswith("#/$defs/"):
+        return _restore_nulls(data, defs.get(ref.removeprefix("#/$defs/")), defs)
+    scalar_type = _nullable_scalar_type(schema)
+    if scalar_type is not None:
+        return None if data == NULL_SENTINELS[scalar_type] else data
+    if "anyOf" in schema:
+        # e.g. a nullable object/enum: restore inside the non-null branch.
+        if data is None:
+            return None
+        for option in schema["anyOf"]:
+            if option != {"type": "null"}:
+                return _restore_nulls(data, option, defs)
+    if isinstance(data, dict) and isinstance(schema.get("properties"), dict):
+        return {
+            key: _restore_nulls(value, schema["properties"].get(key), defs) for key, value in data.items()
+        }
+    if isinstance(data, list) and "items" in schema:
+        return [_restore_nulls(item, schema["items"], defs) for item in data]
+    return data
 
 
 def _require_all_properties(node: Any) -> None:
@@ -168,7 +246,7 @@ class AIService:
         if not text:
             raise AIInvalidResponseError()
         try:
-            return output_model.model_validate_json(text)
+            return parse_output(output_model, text)
         except (ValidationError, json.JSONDecodeError) as exc:
             logger.error(
                 "ai_response_validation_failed",

@@ -1,6 +1,8 @@
 // Mirrors backend/app/models/analysis.py
-import { CandidateProfile } from './candidate.model';
-import { JobRequirements } from './job.model';
+import { CareerReport, ReportManifest } from './career.model';
+import { CandidateProfile, CVValidationReport } from './candidate.model';
+import { JobInsights, JobRequirements } from './job.model';
+import { MLAnalysis } from './ml.model';
 
 export type AgentState = 'pending' | 'running' | 'completed' | 'failed' | 'skipped';
 
@@ -85,6 +87,12 @@ export interface AnalysisResult {
   document: DocumentInfo;
   model: string;
   processing_time: number;
+  // Added by the 6-agent upgrade; null when an optional agent did not produce output.
+  cv_validation?: CVValidationReport | null;
+  job_insights?: JobInsights | null;
+  ml_analysis?: MLAnalysis | null;
+  career_report?: CareerReport | null;
+  report?: ReportManifest | null;
 }
 
 export interface HealthResponse {

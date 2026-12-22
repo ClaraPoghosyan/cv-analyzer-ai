@@ -8,6 +8,7 @@ import pymupdf
 from pydantic import BaseModel
 
 from app.models.analysis import MatchNarrative
+from app.models.career import CareerNarrative
 from app.models.candidate import CandidateProfile, CVQualityIssue, Education, Experience, Project
 from app.models.job import JobRequirements
 
@@ -108,6 +109,13 @@ def sample_job() -> JobRequirements:
     )
 
 
+def sample_career_narrative() -> CareerNarrative:
+    return CareerNarrative(
+        summary="You are a solid backend engineer; closing the Kubernetes and AWS gaps is the main step.",
+        action_plan=["Learn Kubernetes basics", "Prepare for the AWS Certified Developer - Associate exam"],
+    )
+
+
 def sample_narrative() -> MatchNarrative:
     return MatchNarrative(
         summary="Strong Python backend profile with a few infrastructure gaps.",
@@ -127,6 +135,7 @@ class FakeAIService:
             CandidateProfile: sample_candidate(),
             JobRequirements: sample_job(),
             MatchNarrative: sample_narrative(),
+            CareerNarrative: sample_career_narrative(),
         }
         self.calls: list[dict[str, Any]] = []
 

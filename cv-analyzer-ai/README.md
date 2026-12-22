@@ -2,10 +2,15 @@
 
 **AI-powered CV and Job Description Matching**
 
-CV Analyzer AI compares a candidate's CV (PDF or DOCX) with a job description. Three independent AI agents
-extract structured data from both documents, then a matching agent computes a **transparent, reproducible match
-score** and explains strengths, gaps and recommendations. The CV's quality (contact info, measurable
-achievements, dates, formatting...) is reviewed separately from the job match.
+CV Analyzer AI compares a candidate's CV (PDF or DOCX) with a job description using **six cooperating agents**:
+CV Parsing, Job Description Analysis, Matching and Evaluation, **Machine Learning** (scikit-learn), Career
+Development and an **Export System** (PDF/DOCX). It computes a **transparent, reproducible match score**,
+explains strengths and gaps, adds an ML similarity/job-family analysis, builds a personalised learning path and
+exports everything as a downloadable report.
+
+> **Full technical documentation of the 6-agent system** (architecture, every agent, the ML model and its
+> evaluation, the export system, an end-to-end example and presentation notes):
+> [`docs/MULTI_AGENT_SYSTEM.md`](docs/MULTI_AGENT_SYSTEM.md)
 
 - Angular 20 frontend (standalone components, Angular Material, Reactive Forms, signals)
 - Python 3.11+ FastAPI backend with Pydantic models
@@ -18,42 +23,38 @@ achievements, dates, formatting...) is reviewed separately from the job match.
 
 ```text
 Angular (http://localhost:4200)
-   │  multipart/form-data: cv_file + job_description
-   ▼
+   │  multipart/form-data: cv_file + job_description            AnalysisResult JSON ──► /api/analysis/export
+   ▼                                                                                   (PDF / DOCX download)
 FastAPI  (/api/analysis, /api/analysis/stream)
-   │  1. validate + parse document (PyMuPDF / python-docx)
    ▼
-Orchestrator
-   ├── Agent 1: CV Analyzer Agent   ─┐  run concurrently (independent inputs)
-   ├── Agent 2: Job Analyzer Agent  ─┘
-   │        │ CandidateProfile      │ JobRequirements
-   │        └──────────┬────────────┘
-   └── Agent 3: Matching Agent   (starts only after 1 and 2 succeed)
-            │  deterministic score  +  Claude-written explanation
-            ▼
-      Final Report  →  AnalysisResult (candidate, job, match, agent_statuses, processing_time)
+Orchestrator  (typed Pydantic hand-offs, live status, timeout, cache, failure policy)
+   ├── 1 CV Parsing Agent              ─┐ concurrent   document extraction + Claude + validation
+   ├── 2 Job Description Analysis Agent ┘              Claude + importance classification
+   ├── 3 Matching and Evaluation Agent                 deterministic score + Claude explanation
+   ├── 4 Machine Learning Agent                        TF-IDF cosine, LSA + K-Means clusters, k-NN roles
+   ├── 5 Career Development Agent                      gaps, learning path, certifications, roles (+ Claude)
+   └── 6 Export System Agent                           report manifest; PDF/DOCX rendering on demand
 ```
 
-### How the three agents communicate
+### How the agents communicate
 
-The agents never talk to each other directly and never share prompts. The **orchestrator**
-(`backend/app/agents/orchestrator.py`) passes **typed Pydantic objects** between them:
+The agents never call each other. The **orchestrator** (`backend/app/agents/orchestrator.py`) passes **typed
+Pydantic objects** between them, and every agent's `BaseAgent.run()` validates its input and re-validates its
+output:
 
-1. **CV Analyzer Agent** (`cv_analyzer_agent.py`) receives the extracted CV text and returns a `CandidateProfile`
-   (contact details, skills by category, experience with durations, total years, education with normalized degree
-   level, certifications, languages, projects, achievements and `cv_quality_issues`).
-2. **Job Analyzer Agent** (`job_analyzer_agent.py`) receives the job description and returns `JobRequirements`
-   (title, seniority, required vs. preferred skills, minimum years, education level, certifications,
-   responsibilities, languages, technologies, soft skills).
-3. **Matching Agent** (`matching_agent.py`) receives `CandidateProfile + JobRequirements`. It first computes the
-   score **in code** (`app/services/scoring.py`) and then gives Claude the two profiles *plus* the computed facts
-   so it can write the summary, strengths, gaps and recommendations. Claude cannot change the score.
+| Agent | Input | Output |
+|---|---|---|
+| 1 CV Parsing (`cv_parsing_agent.py`) | CV text | `CVParsingResult` = `CandidateProfile` + `CVValidationReport` |
+| 2 Job Description Analysis (`job_analysis_agent.py`) | job text | `JobAnalysisResult` = `JobRequirements` + `JobInsights` |
+| 3 Matching and Evaluation (`matching_agent.py`) | profile + requirements | `MatchAnalysis` |
+| 4 Machine Learning (`ml_agent.py`) | texts + profile + requirements + match | `MLAnalysis` |
+| 5 Career Development (`career_agent.py`) | outputs of 1–4 | `CareerReport` |
+| 6 Export System (`export_agent.py`) | the complete `AnalysisResult` | `ReportManifest`; PDF/DOCX on download |
 
-Each agent has its own system prompt, and every Claude response is constrained with a JSON schema generated from
-the Pydantic model (structured outputs) and then validated with Pydantic — no free-form text parsing.
-Agent 1 and Agent 2 run concurrently with `asyncio.gather`; Agent 3 only starts when both have succeeded. Every
-state change (`pending → running → completed / failed / skipped`) is published as an `AgentStatus`, which the
-frontend renders live.
+Agents 1–3 are **critical** (a failure stops the analysis; later agents are marked `skipped`). Agents 4–6 are
+**optional**: a failure is reported in `agent_statuses`, the field stays `null` and the analysis still
+completes. Identical CV / job texts reuse cached Agent 1/2 results (in memory, 15 min TTL). Every state change
+(`pending → running → completed / failed / skipped`) is streamed to the frontend.
 
 ### Scoring logic (deterministic and reproducible)
 
@@ -86,6 +87,8 @@ structured inputs always produce the same score, and the full per-criterion brea
 | Backend    | Python 3.11+ (tested with 3.12), FastAPI 0.141, Uvicorn 0.54, Pydantic 2.13, pydantic-settings 2.15 |
 | AI         | Anthropic Python SDK 1.9 (`anthropic`), Claude Opus 5.5 (`claude-opus-5-5`), adaptive thinking, structured outputs |
 | Documents  | PyMuPDF 1.28 (PDF), python-docx 1.2 (DOCX), python-multipart |
+| ML         | scikit-learn 1.10 (TF-IDF, TruncatedSVD, K-Means, silhouette/ARI), NumPy, joblib |
+| Export     | reportlab 5.1 (PDF), python-docx (DOCX), matplotlib 3.11 (charts) |
 | Testing    | pytest 9, FastAPI TestClient (httpx), Karma/Jasmine (ChromeHeadless) |
 | Deployment | Docker, Docker Compose, nginx |
 
@@ -103,10 +106,13 @@ cv-analyzer-ai/
 │   │   ├── config.py               # Pydantic Settings (.env)
 │   │   ├── dependencies.py         # DI providers (AI service, parser, orchestrator)
 │   │   ├── exceptions.py           # Domain errors → HTTP status codes
-│   │   ├── api/routes/             # health.py, analysis.py
-│   │   ├── agents/                 # base_agent, cv_analyzer, job_analyzer, matching, orchestrator
-│   │   ├── models/                 # candidate.py, job.py, analysis.py
-│   │   ├── services/               # document_parser.py, ai_service.py, scoring.py
+│   │   ├── api/routes/             # health.py, analysis.py (+ export), ml.py
+│   │   ├── agents/                 # base_agent, the 6 agents, orchestrator, cache
+│   │   ├── ml/                     # preprocessing, similarity, role_model (K-Means), train CLI, data/role_catalog.json
+│   │   ├── export/                 # report_builder, charts, pdf_renderer, docx_renderer
+│   │   ├── data/                   # learning_resources.json (official docs only)
+│   │   ├── models/                 # candidate, job, analysis, ml, career, report
+│   │   ├── services/               # document_parser, ai_service, scoring, cv_validation, job_insights, career_planner
 │   │   └── utils/logger.py         # structured JSON logging
 │   ├── tests/                      # pytest suite + data/ (fictional sample CV & job description)
 │   ├── scripts/generate_sample_cv.py
@@ -119,6 +125,7 @@ cv-analyzer-ai/
 │   │   ├── app.component.ts, app.routes.ts, app.config.ts
 │   ├── src/environments/           # API URL per build configuration
 │   ├── angular.json, package.json, Dockerfile, nginx.conf
+├── docs/MULTI_AGENT_SYSTEM.md      # full documentation of the 6-agent system
 ├── docker-compose.yml
 └── README.md
 ```
@@ -226,9 +233,11 @@ cd frontend
 npm run test:ci      # or: ng test   (watch mode)
 ```
 
-The backend tests never call Claude: a fake AI service returns fictional canned agent output. They cover the
+The backend tests (116) never call Claude: a fake AI service returns fictional canned agent output. They cover the
 health endpoint, CORS, PDF/DOCX parsing, invalid/oversized/corrupted files, Pydantic models and strict output
-schemas, the scoring logic, the analysis and streaming endpoints, AI error mapping and orchestrator timeouts.
+schemas, the scoring logic, the analysis and streaming endpoints, AI error mapping and orchestrator timeouts, and
+for the 6-agent upgrade: each agent independently, agent-to-agent hand-offs, optional-agent failures, the cache,
+contract violations, ML preprocessing/training/evaluation/persistence/prediction and PDF/DOCX generation.
 Frontend tests cover file validation, the upload component, the HTTP service (multipart request, NDJSON stream
 parsing, error mapping), the dashboard's button/error states and result rendering.
 
@@ -298,14 +307,22 @@ Response (abridged):
     "recommendations": ["Add Kubernetes experience …", "Highlight AWS-related projects …"]
   },
   "agent_statuses": [
-    { "agent": "CV Analyzer Agent", "status": "completed", "message": "Candidate profile extracted.", "duration_ms": 18234 },
-    { "agent": "Job Analyzer Agent", "status": "completed", "message": "Job requirements analyzed.", "duration_ms": 9120 },
-    { "agent": "Matching Agent", "status": "completed", "message": "Match analysis completed.", "duration_ms": 11873 },
-    { "agent": "Final Report", "status": "completed", "message": "Report ready.", "duration_ms": 0 }
+    { "agent": "CV Parsing Agent", "status": "completed", "message": "Candidate profile extracted and validated.", "duration_ms": … },
+    { "agent": "Job Description Analysis Agent", "status": "completed", "message": "Job requirements analyzed.", "duration_ms": … },
+    { "agent": "Matching and Evaluation Agent", "status": "completed", "message": "Match analysis completed.", "duration_ms": … },
+    { "agent": "Machine Learning Agent", "status": "completed", "message": "ML similarity and role clustering completed.", "duration_ms": … },
+    { "agent": "Career Development Agent", "status": "completed", "message": "Career development report generated.", "duration_ms": … },
+    { "agent": "Export System Agent", "status": "completed", "message": "Report ready for PDF and DOCX download.", "duration_ms": … }
   ],
   "document": { "filename": "sample_cv.pdf", "file_type": "pdf", "size_bytes": 2721, "page_count": 1, "character_count": 1523 },
   "model": "claude-opus-5-5",
-  "processing_time": 30.4
+  "processing_time": 30.4,
+  "cv_validation": { "completeness_score": 100, "missing_sections": [], "corrections": ["…"], "warnings": ["…"], … },
+  "job_insights": { "requirements": [{ "name": "Python", "category": "technical_skill", "importance": "critical", … }], … },
+  "ml_analysis": { "text_similarity": { "cosine_similarity": 0.151, "percentile_vs_reference_roles": 100, … },
+                   "role_predictions": [ … ], "cluster": { "label": "Backend Development", … }, "model": { … } },
+  "career_report": { "skill_gaps": [ … ], "learning_path": [ … ], "certifications": [ … ], "suitable_roles": [ … ], … },
+  "report": { "sections_included": [ … ], "sections_missing": [], "available_formats": ["pdf", "docx"] }
 }
 ```
 
@@ -325,6 +342,17 @@ Same input. Responds with `application/x-ndjson`, one JSON event per line — us
 
 On failure the last event is `{"type":"error","status_code":502,"error":{"code":"...","message":"..."},"agent_statuses":[...]}`.
 
+### `POST /api/analysis/export?format=pdf|docx`
+
+Body: an `AnalysisResult` (as returned above). Returns the report as an attachment
+(`Content-Disposition: attachment; filename="cv-analysis-<name>.pdf"`). The AI agents are not run again.
+
+### `GET /api/ml/model`
+
+Machine Learning Agent model status: algorithms, data source, document count, and evaluation metrics
+(selected k, silhouette, adjusted Rand index, purity) computed at training time. Retrain with
+`python -m app.ml.train`.
+
 ### Errors
 
 All errors use one sanitized format: `{"error": {"code": "...", "message": "..."}, "request_id": "..."}`.
@@ -339,7 +367,7 @@ All errors use one sanitized format: `{"error": {"code": "...", "message": "..."
 | 502 | `ai_service_error`, `ai_invalid_response` | Claude API failure or response failing schema validation |
 | 503 | `ai_not_configured` | Missing/invalid API key or unavailable model |
 | 504 | `ai_timeout` | Claude or overall analysis timed out |
-| 500 | `internal_error` | Unexpected error (details only in server logs) |
+| 500 | `internal_error`, `export_failed`, `agent_contract_violation` | Unexpected error, report generation failure, or an agent produced invalid data (details only in server logs) |
 
 ---
 
@@ -353,6 +381,10 @@ All errors use one sanitized format: `{"error": {"code": "...", "message": "..."
 - Errors returned to the frontend are sanitized; stack traces stay in server logs.
 - CORS only allows the configured `FRONTEND_URL` origin(s).
 - User-provided CV / job text is wrapped in delimiters and treated as data in every agent prompt.
+- The ML Agent strips emails, URLs and phone numbers before vectorising, and builds the role-matching document
+  from structured fields only (no contact data). The agent cache lives only in memory with a TTL.
+- The trained model is loaded with joblib (pickle) only from a file the app wrote itself; it is git-ignored.
+- Exported reports escape all user text; learning-resource links come from a curated file, never from the LLM.
 
 ## Notes and decisions
 

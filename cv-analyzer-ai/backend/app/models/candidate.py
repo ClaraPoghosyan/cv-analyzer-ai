@@ -99,3 +99,29 @@ class CandidateProfile(BaseModel):
     projects: list[Project] = Field(default_factory=list)
     achievements: list[str] = Field(default_factory=list, description="Notable achievements across the CV.")
     cv_quality_issues: list[CVQualityIssue] = Field(default_factory=list)
+
+
+# --- CV Parsing Agent output (Agent 1) ------------------------------------------
+
+CVSection = Literal["contact", "summary", "skills", "experience", "education", "certifications", "languages"]
+
+
+class CVValidationReport(BaseModel):
+    """Deterministic checks the CV Parsing Agent runs on the AI-extracted profile.
+
+    Not part of the LLM output schema: it is computed in Python after extraction.
+    """
+
+    completeness_score: float = Field(ge=0, le=100, description="Weighted share of standard CV sections present.")
+    present_sections: list[CVSection]
+    missing_sections: list[CVSection]
+    corrections: list[str] = Field(description="Automatic fixes applied to the extracted data.")
+    warnings: list[str] = Field(description="Problems found that could not be fixed automatically.")
+    computed_experience_years: float | None = Field(
+        description="Experience recomputed from parseable role dates (overlaps merged); null if not computable."
+    )
+
+
+class CVParsingResult(BaseModel):
+    profile: CandidateProfile
+    validation: CVValidationReport

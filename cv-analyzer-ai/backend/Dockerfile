@@ -12,6 +12,9 @@ RUN pip install -r requirements.txt
 
 COPY app ./app
 
+# Train the ML role model at build time so the (read-only, non-root) container starts with it.
+RUN python -m app.ml.train
+
 RUN useradd --create-home --uid 10001 appuser
 USER appuser
 

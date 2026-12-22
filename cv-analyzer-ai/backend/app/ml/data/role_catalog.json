@@ -1,0 +1,262 @@
+{
+  "_about": "Curated reference catalog of typical IT role profiles, written for this project. It is NOT observed hiring data and carries no outcome labels. 'family' is a hand-assigned grouping used only to evaluate (not train) the unsupervised clustering. Certification names refer to real, publicly available certifications.",
+  "version": 1,
+  "roles": [
+    {
+      "id": "python-backend",
+      "title": "Python Backend Developer",
+      "family": "Backend Development",
+      "description": "Builds server-side applications and REST APIs in Python. Designs relational database schemas, writes background workers and integrates third-party services. Responsible for performance, testing and maintainable service code.",
+      "skills": ["Python", "FastAPI", "Django", "Flask", "PostgreSQL", "SQL", "REST API", "Redis", "Docker", "pytest", "Git", "Celery"],
+      "certifications": ["AWS Certified Developer - Associate"]
+    },
+    {
+      "id": "java-backend",
+      "title": "Java Backend Developer",
+      "family": "Backend Development",
+      "description": "Develops enterprise backend services on the JVM with Spring Boot. Implements microservices, messaging integrations and transactional business logic backed by relational databases.",
+      "skills": ["Java", "Spring Boot", "Spring", "Hibernate", "Maven", "SQL", "PostgreSQL", "Kafka", "REST API", "Microservices", "JUnit", "Docker"],
+      "certifications": ["Oracle Certified Professional: Java SE Developer"]
+    },
+    {
+      "id": "dotnet-developer",
+      "title": ".NET Developer",
+      "family": "Backend Development",
+      "description": "Builds web APIs and business applications with C# and ASP.NET Core. Works with Entity Framework and SQL Server and deploys services to Microsoft Azure.",
+      "skills": ["C#", ".NET", "ASP.NET Core", "Entity Framework", "SQL Server", "SQL", "Azure", "REST API", "LINQ", "xUnit", "Git"],
+      "certifications": ["Microsoft Certified: Azure Developer Associate (AZ-204)"]
+    },
+    {
+      "id": "node-backend",
+      "title": "Node.js Backend Developer",
+      "family": "Backend Development",
+      "description": "Develops scalable APIs and real-time services with Node.js and TypeScript. Uses Express or NestJS, document and relational databases, and event-driven architecture.",
+      "skills": ["Node.js", "TypeScript", "JavaScript", "Express", "NestJS", "MongoDB", "PostgreSQL", "REST API", "GraphQL", "Redis", "Docker", "Jest"],
+      "certifications": ["AWS Certified Developer - Associate"]
+    },
+    {
+      "id": "react-frontend",
+      "title": "Frontend Developer (React)",
+      "family": "Frontend Development",
+      "description": "Builds responsive, accessible user interfaces with React and TypeScript. Manages client-side state, consumes REST and GraphQL APIs and optimises rendering performance in the browser.",
+      "skills": ["React", "JavaScript", "TypeScript", "HTML", "CSS", "Redux", "Next.js", "Webpack", "Jest", "Accessibility", "REST API", "Git"],
+      "certifications": ["Meta Front-End Developer Professional Certificate"]
+    },
+    {
+      "id": "angular-frontend",
+      "title": "Angular Developer",
+      "family": "Frontend Development",
+      "description": "Develops single-page applications with Angular, TypeScript and RxJS. Builds reusable component libraries, reactive forms and integrates with backend APIs.",
+      "skills": ["Angular", "TypeScript", "RxJS", "HTML", "CSS", "SCSS", "Angular Material", "Jasmine", "Karma", "REST API", "Git"],
+      "certifications": []
+    },
+    {
+      "id": "fullstack-js",
+      "title": "Full-Stack JavaScript Developer",
+      "family": "Frontend Development",
+      "description": "Delivers features end to end, from browser user interface to Node.js server and database. Works across React frontends, API design and deployment pipelines.",
+      "skills": ["JavaScript", "TypeScript", "React", "Node.js", "Express", "HTML", "CSS", "MongoDB", "PostgreSQL", "REST API", "Docker", "Git"],
+      "certifications": ["Meta Front-End Developer Professional Certificate"]
+    },
+    {
+      "id": "web-ui-engineer",
+      "title": "UI Engineer",
+      "family": "Frontend Development",
+      "description": "Turns designs into pixel-accurate, accessible web interfaces. Owns the design system, CSS architecture, cross-browser compatibility and front-end performance.",
+      "skills": ["HTML", "CSS", "SCSS", "JavaScript", "TypeScript", "Figma", "Accessibility", "Design Systems", "Storybook", "Vue", "React"],
+      "certifications": []
+    },
+    {
+      "id": "android-developer",
+      "title": "Android Developer",
+      "family": "Mobile Development",
+      "description": "Builds native Android applications with Kotlin and Jetpack Compose. Handles app architecture, offline storage, push notifications and publishing to Google Play.",
+      "skills": ["Kotlin", "Java", "Android", "Jetpack Compose", "Android SDK", "Gradle", "Room", "Coroutines", "REST API", "Firebase", "Git"],
+      "certifications": []
+    },
+    {
+      "id": "ios-developer",
+      "title": "iOS Developer",
+      "family": "Mobile Development",
+      "description": "Develops native iOS applications with Swift and SwiftUI. Implements app architecture, Core Data persistence, networking and App Store releases.",
+      "skills": ["Swift", "SwiftUI", "iOS", "UIKit", "Xcode", "Core Data", "Combine", "REST API", "XCTest", "Git"],
+      "certifications": []
+    },
+    {
+      "id": "flutter-developer",
+      "title": "Flutter Developer",
+      "family": "Mobile Development",
+      "description": "Builds cross-platform mobile applications for Android and iOS from one Dart codebase with Flutter. Manages state, animations and integration with native device features.",
+      "skills": ["Flutter", "Dart", "Android", "iOS", "Firebase", "REST API", "Bloc", "Provider", "Git"],
+      "certifications": []
+    },
+    {
+      "id": "react-native-developer",
+      "title": "React Native Developer",
+      "family": "Mobile Development",
+      "description": "Develops cross-platform mobile apps with React Native and TypeScript, sharing code between Android and iOS and bridging native modules when needed.",
+      "skills": ["React Native", "React", "JavaScript", "TypeScript", "Redux", "Android", "iOS", "Expo", "REST API", "Jest", "Git"],
+      "certifications": []
+    },
+    {
+      "id": "data-scientist",
+      "title": "Data Scientist",
+      "family": "Data and Machine Learning",
+      "description": "Analyses data to answer business questions and builds statistical and machine learning models. Performs feature engineering, experiment design and communicates findings with visualisations.",
+      "skills": ["Python", "pandas", "NumPy", "scikit-learn", "Statistics", "Machine Learning", "SQL", "Jupyter", "Matplotlib", "A/B Testing", "R"],
+      "certifications": ["Google Professional Machine Learning Engineer"]
+    },
+    {
+      "id": "ml-engineer",
+      "title": "Machine Learning Engineer",
+      "family": "Data and Machine Learning",
+      "description": "Trains, deploys and monitors machine learning models in production. Builds training pipelines, model serving APIs and MLOps tooling for deep learning and classical models.",
+      "skills": ["Python", "PyTorch", "TensorFlow", "scikit-learn", "Machine Learning", "Deep Learning", "MLOps", "Docker", "Kubernetes", "MLflow", "FastAPI", "AWS"],
+      "certifications": ["Google Professional Machine Learning Engineer", "AWS Certified Machine Learning Engineer - Associate"]
+    },
+    {
+      "id": "data-engineer",
+      "title": "Data Engineer",
+      "family": "Data and Machine Learning",
+      "description": "Designs and operates batch and streaming data pipelines. Builds ETL processes, data warehouses and data lakes, ensuring data quality and reliable orchestration.",
+      "skills": ["Python", "SQL", "Apache Spark", "Apache Airflow", "Kafka", "ETL", "Data Warehousing", "Snowflake", "dbt", "AWS", "PostgreSQL"],
+      "certifications": ["Google Professional Data Engineer", "Databricks Certified Data Engineer Associate"]
+    },
+    {
+      "id": "data-analyst",
+      "title": "Data Analyst",
+      "family": "Data and Machine Learning",
+      "description": "Turns raw business data into reports and dashboards. Writes SQL queries, cleans datasets and builds visualisations that support decision making.",
+      "skills": ["SQL", "Excel", "Power BI", "Tableau", "Python", "pandas", "Statistics", "Data Visualization", "Reporting"],
+      "certifications": ["Microsoft Certified: Power BI Data Analyst Associate (PL-300)", "Google Data Analytics Professional Certificate"]
+    },
+    {
+      "id": "devops-engineer",
+      "title": "DevOps Engineer",
+      "family": "DevOps and Cloud",
+      "description": "Automates build, test and deployment pipelines and manages infrastructure as code. Improves release speed and reliability through containerisation and continuous delivery.",
+      "skills": ["CI/CD", "Docker", "Kubernetes", "Terraform", "Jenkins", "GitHub Actions", "Linux", "Bash", "AWS", "Ansible", "Git", "Prometheus"],
+      "certifications": ["HashiCorp Certified: Terraform Associate", "Certified Kubernetes Administrator (CKA)"]
+    },
+    {
+      "id": "sre",
+      "title": "Site Reliability Engineer",
+      "family": "DevOps and Cloud",
+      "description": "Keeps production systems reliable and scalable. Defines service level objectives, builds monitoring and alerting, leads incident response and automates operational toil.",
+      "skills": ["Linux", "Kubernetes", "Prometheus", "Grafana", "Monitoring", "Incident Response", "Python", "Go", "Terraform", "AWS", "Networking"],
+      "certifications": ["Certified Kubernetes Administrator (CKA)", "Google Professional Cloud DevOps Engineer"]
+    },
+    {
+      "id": "cloud-engineer",
+      "title": "Cloud Engineer (AWS)",
+      "family": "DevOps and Cloud",
+      "description": "Designs and operates cloud infrastructure on Amazon Web Services. Manages networking, identity and access, compute, storage and cost optimisation.",
+      "skills": ["AWS", "EC2", "S3", "IAM", "VPC", "AWS Lambda", "CloudFormation", "Terraform", "Linux", "Networking", "Python"],
+      "certifications": ["AWS Certified Solutions Architect - Associate", "AWS Certified Cloud Practitioner"]
+    },
+    {
+      "id": "platform-engineer",
+      "title": "Platform Engineer",
+      "family": "DevOps and Cloud",
+      "description": "Builds the internal developer platform on Kubernetes: cluster operations, service mesh, deployment tooling and self-service infrastructure for product teams.",
+      "skills": ["Kubernetes", "Helm", "Docker", "Terraform", "Argo CD", "Go", "Linux", "CI/CD", "Istio", "AWS", "GitOps"],
+      "certifications": ["Certified Kubernetes Administrator (CKA)", "Certified Kubernetes Application Developer (CKAD)"]
+    },
+    {
+      "id": "soc-analyst",
+      "title": "Security Analyst (SOC)",
+      "family": "Cybersecurity",
+      "description": "Monitors security events in a security operations centre, triages alerts, investigates incidents and coordinates threat response using SIEM tooling.",
+      "skills": ["SIEM", "Incident Response", "Threat Detection", "Splunk", "Networking", "Linux", "Windows", "Log Analysis", "Vulnerability Management"],
+      "certifications": ["CompTIA Security+", "CompTIA CySA+"]
+    },
+    {
+      "id": "penetration-tester",
+      "title": "Penetration Tester",
+      "family": "Cybersecurity",
+      "description": "Performs authorised offensive security assessments of networks and web applications, exploits vulnerabilities and writes remediation reports.",
+      "skills": ["Penetration Testing", "Burp Suite", "Metasploit", "Nmap", "Kali Linux", "Web Application Security", "Python", "Networking", "OWASP"],
+      "certifications": ["Offensive Security Certified Professional (OSCP)", "Certified Ethical Hacker (CEH)"]
+    },
+    {
+      "id": "appsec-engineer",
+      "title": "Application Security Engineer",
+      "family": "Cybersecurity",
+      "description": "Embeds security into the software development lifecycle through threat modelling, secure code review, static and dynamic analysis and developer training.",
+      "skills": ["Application Security", "OWASP", "Threat Modeling", "SAST", "DAST", "Secure Code Review", "Python", "Java", "CI/CD", "Cryptography"],
+      "certifications": ["Certified Information Systems Security Professional (CISSP)", "CompTIA Security+"]
+    },
+    {
+      "id": "cloud-security",
+      "title": "Cloud Security Engineer",
+      "family": "Cybersecurity",
+      "description": "Secures cloud environments by designing identity and access policies, network segmentation, encryption and compliance monitoring across cloud accounts.",
+      "skills": ["Cloud Security", "AWS", "Azure", "IAM", "Terraform", "Kubernetes", "Compliance", "Encryption", "SIEM", "Networking"],
+      "certifications": ["Certified Cloud Security Professional (CCSP)", "AWS Certified Security - Specialty"]
+    },
+    {
+      "id": "qa-automation",
+      "title": "QA Automation Engineer",
+      "family": "Quality Assurance",
+      "description": "Designs and maintains automated test suites for web and API layers. Integrates tests into continuous integration and tracks software quality metrics.",
+      "skills": ["Test Automation", "Selenium", "Cypress", "Playwright", "Java", "Python", "API Testing", "Postman", "CI/CD", "Jira"],
+      "certifications": ["ISTQB Certified Tester Foundation Level", "ISTQB Advanced Level Test Automation Engineer"]
+    },
+    {
+      "id": "manual-qa",
+      "title": "QA Test Analyst",
+      "family": "Quality Assurance",
+      "description": "Plans and executes manual test cases, performs exploratory and regression testing, reports defects and verifies fixes against acceptance criteria.",
+      "skills": ["Manual Testing", "Test Cases", "Regression Testing", "Exploratory Testing", "Jira", "Bug Tracking", "SQL", "Test Planning", "Agile"],
+      "certifications": ["ISTQB Certified Tester Foundation Level"]
+    },
+    {
+      "id": "performance-tester",
+      "title": "Performance Test Engineer",
+      "family": "Quality Assurance",
+      "description": "Designs load, stress and endurance tests, analyses throughput and latency bottlenecks and recommends performance improvements.",
+      "skills": ["Performance Testing", "JMeter", "Gatling", "k6", "Load Testing", "Monitoring", "Grafana", "Linux", "Python", "SQL"],
+      "certifications": ["ISTQB Certified Tester Foundation Level"]
+    },
+    {
+      "id": "sdet",
+      "title": "Software Development Engineer in Test",
+      "family": "Quality Assurance",
+      "description": "Writes production-grade test frameworks and tooling, unit and integration tests, and works with developers to improve testability of the codebase.",
+      "skills": ["Test Automation", "Java", "Python", "JUnit", "pytest", "Selenium", "API Testing", "CI/CD", "Docker", "Git"],
+      "certifications": ["ISTQB Certified Tester Foundation Level"]
+    },
+    {
+      "id": "product-manager",
+      "title": "Product Manager",
+      "family": "Product and Management",
+      "description": "Owns the product vision and roadmap, gathers customer requirements, prioritises the backlog and measures outcomes with product analytics.",
+      "skills": ["Product Management", "Roadmapping", "User Research", "Agile", "Scrum", "Jira", "Stakeholder Management", "Product Analytics", "A/B Testing"],
+      "certifications": ["Professional Scrum Product Owner (PSPO I)"]
+    },
+    {
+      "id": "scrum-master",
+      "title": "Scrum Master",
+      "family": "Product and Management",
+      "description": "Facilitates Scrum events, coaches the team on agile practices, removes impediments and improves delivery flow and team collaboration.",
+      "skills": ["Scrum", "Agile", "Kanban", "Facilitation", "Coaching", "Jira", "Confluence", "Stakeholder Management"],
+      "certifications": ["Professional Scrum Master I (PSM I)", "Certified ScrumMaster (CSM)"]
+    },
+    {
+      "id": "engineering-manager",
+      "title": "Engineering Manager",
+      "family": "Product and Management",
+      "description": "Leads and grows a software engineering team: hiring, mentoring, performance management, delivery planning and technical decision making with product stakeholders.",
+      "skills": ["People Management", "Mentoring", "Hiring", "Agile", "Project Planning", "Stakeholder Management", "System Design", "Communication"],
+      "certifications": ["Project Management Professional (PMP)"]
+    },
+    {
+      "id": "business-analyst",
+      "title": "Business Analyst",
+      "family": "Product and Management",
+      "description": "Elicits and documents business requirements, models processes, writes user stories and acceptance criteria and bridges business stakeholders and developers.",
+      "skills": ["Requirements Analysis", "Business Process Modeling", "User Stories", "SQL", "Excel", "Jira", "Confluence", "Stakeholder Management", "UML"],
+      "certifications": ["IIBA Entry Certificate in Business Analysis (ECBA)", "IIBA Certified Business Analysis Professional (CBAP)"]
+    }
+  ]
+}

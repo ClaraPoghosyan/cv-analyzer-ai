@@ -26,10 +26,13 @@ function notBlank(control: AbstractControl<string>): ValidationErrors | null {
 }
 
 const INITIAL_STATUSES: AgentStatus[] = [
-  ['CV Analyzer Agent', 'Extracting candidate information...'],
-  ['Job Analyzer Agent', 'Analyzing job requirements...'],
-  ['Matching Agent', 'Comparing candidate with job...'],
-  ['Final Report', 'Generating final report...'],
+  // Placeholder until the backend's first stream event replaces it (same order as the orchestrator).
+  ['CV Parsing Agent', 'Extracting and validating candidate information...'],
+  ['Job Description Analysis Agent', 'Analyzing and classifying job requirements...'],
+  ['Matching and Evaluation Agent', 'Comparing candidate with job and scoring the match...'],
+  ['Machine Learning Agent', 'Computing ML similarity, role clusters and suggestions...'],
+  ['Career Development Agent', 'Generating career recommendations and learning paths...'],
+  ['Export System Agent', 'Assembling the downloadable report...'],
 ].map(([agent, message]) => ({
   agent,
   message,

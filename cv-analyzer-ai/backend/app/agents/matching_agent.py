@@ -1,4 +1,4 @@
-"""Agent 3 - compares CandidateProfile with JobRequirements.
+"""Agent 3 - Matching and Evaluation Agent: compares CandidateProfile with JobRequirements.
 
 The score is computed deterministically (see `app.services.scoring`); the LLM
 only explains the result and writes strengths, gaps and recommendations.
@@ -45,11 +45,14 @@ class MatchingInput(BaseModel):
 
 
 class MatchingAgent(BaseAgent[MatchingInput, MatchAnalysis]):
-    name: ClassVar[str] = "Matching Agent"
-    description: ClassVar[str] = "Comparing candidate with job..."
+    name: ClassVar[str] = "Matching and Evaluation Agent"
+    description: ClassVar[str] = "Comparing candidate with job and scoring the match..."
+    input_type: ClassVar[type] = MatchingInput
+    output_type: ClassVar[type[MatchAnalysis]] = MatchAnalysis
     system_prompt: ClassVar[str] = MATCHING_SYSTEM_PROMPT
 
     async def execute(self, agent_input: MatchingInput) -> MatchAnalysis:
+        assert self.ai_service is not None
         deterministic = calculate_match(agent_input.candidate, agent_input.job)
         narrative = await self.ai_service.generate_structured(
             agent_name=self.name,

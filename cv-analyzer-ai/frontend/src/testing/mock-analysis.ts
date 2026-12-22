@@ -1,7 +1,14 @@
 import { AgentStatus, AnalysisResult } from '../app/core/models/analysis.model';
 
 export function mockStatuses(state: AgentStatus['status'] = 'completed'): AgentStatus[] {
-  return ['CV Analyzer Agent', 'Job Analyzer Agent', 'Matching Agent', 'Final Report'].map((agent) => ({
+  return [
+    'CV Parsing Agent',
+    'Job Description Analysis Agent',
+    'Matching and Evaluation Agent',
+    'Machine Learning Agent',
+    'Career Development Agent',
+    'Export System Agent',
+  ].map((agent) => ({
     agent,
     status: state,
     message: 'Done.',
@@ -137,5 +144,82 @@ export function mockAnalysisResult(): AnalysisResult {
     document: { filename: 'cv.pdf', file_type: 'pdf', size_bytes: 2048, page_count: 1, character_count: 1500 },
     model: 'claude-opus-5-5',
     processing_time: 12.4,
+    ml_analysis: {
+      text_similarity: {
+        cosine_similarity: 0.151,
+        percentile_vs_reference_roles: 97,
+        top_shared_terms: [{ term: 'fastapi', contribution: 0.007, cv_weight: 0.1, jd_weight: 0.07 }],
+        missing_job_terms: [{ term: 'kubernetes', weight: 0.12 }],
+        vocabulary_size: 1500,
+        corpus_documents: 34,
+      },
+      role_predictions: [
+        {
+          role_id: 'python-backend',
+          title: 'Python Backend Developer',
+          family: 'Backend Development',
+          similarity: 0.51,
+          shared_skills: ['Python'],
+          skills_to_learn: ['Docker'],
+        },
+      ],
+      cluster: {
+        cluster_id: 3,
+        label: 'Backend Development',
+        top_terms: ['backend', 'api'],
+        member_roles: ['Python Backend Developer'],
+        centroid_similarity: 0.82,
+      },
+      agreement: { rule_based_score: 78, ml_percentile: 97, consistent: true, note: 'Both views broadly agree.' },
+      model: {
+        status: 'trained',
+        algorithms: ['TF-IDF'],
+        data_source: 'Reference catalog',
+        n_documents: 32,
+        n_families: 8,
+        vocabulary_size: 452,
+        trained_at: null,
+        sklearn_version: '1.10.0',
+        evaluation: {
+          selected_k: 8,
+          silhouette: 0.712,
+          adjusted_rand_index: 0.842,
+          purity: 0.938,
+          k_candidates: [],
+          cluster_sizes: {},
+        },
+        limitations: [],
+      },
+      warnings: [],
+    },
+    career_report: {
+      skill_gaps: [{ skill: 'Docker', priority: 'high', source: 'required_skill', reason: 'Required.' }],
+      learning_path: [
+        {
+          order: 1,
+          skill: 'Docker',
+          phase: 'immediate',
+          action: 'Build hands-on experience with Docker.',
+          resources: [
+            { title: 'Docker: Get started', kind: 'documentation', url: 'https://docs.docker.com/get-started/' },
+            { title: 'Build a small project', kind: 'practice', url: null },
+          ],
+        },
+      ],
+      certifications: [{ name: 'Certified Kubernetes Application Developer (CKAD)', reason: 'Validates Kubernetes.' }],
+      cv_improvements: [],
+      suitable_roles: [
+        { title: 'Python Backend Developer', family: 'Backend Development', similarity: 0.51, rationale: '51% similarity.', skills_to_learn: [] },
+      ],
+      summary: 'You are well placed for backend roles.',
+      action_plan: ['Learn Docker', 'Add metrics to your CV'],
+      narrative_source: 'ai',
+    },
+    report: {
+      sections_included: ['Overview'],
+      sections_missing: [],
+      available_formats: ['pdf', 'docx'],
+      generated_at: '2026-12-22T00:00:00Z',
+    },
   };
 }

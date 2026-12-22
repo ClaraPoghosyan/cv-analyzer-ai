@@ -1,6 +1,7 @@
 """Application configuration loaded from environment variables / `.env`."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
@@ -38,6 +39,13 @@ class Settings(BaseSettings):
     max_job_description_characters: int = Field(default=20_000, gt=0)
     min_job_description_characters: int = Field(default=30, ge=1)
     analysis_timeout_seconds: float = Field(default=300.0, gt=0)
+
+    # --- Agent result cache (avoids re-running the LLM agents for identical input) ---
+    agent_cache_ttl_seconds: float = Field(default=900.0, ge=0, description="0 disables the cache.")
+    agent_cache_max_entries: int = Field(default=128, ge=0)
+
+    # --- Machine Learning Agent -------------------------------------------------
+    ml_model_dir: Path = Path(__file__).parent / "ml" / "artifacts"
 
     log_level: str = "INFO"
 
